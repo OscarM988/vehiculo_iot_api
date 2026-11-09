@@ -7,7 +7,7 @@ from fastapi import (
 )
 from pydantic import BaseModel, Field
 from pymysql import MySQLError
-
+from app.core.auth_dependencies import validar_control
 from app.models.schemas import EjecutarDemo
 from app.services.demo_service import DemoService
 from app.services.vehiculo_service import VehiculoService
@@ -291,8 +291,9 @@ def eliminar_movimiento_demo(
 
 @router.post(
     "/ejecutar",
-    dependencies=[Security(validar_api_key)]
+    dependencies=[Security(validar_control)]
 )
+
 async def ejecutar_demo(datos: EjecutarDemo):
     try:
         return await service.iniciar_demo(
@@ -316,11 +317,11 @@ async def ejecutar_demo(datos: EjecutarDemo):
 # ---------------------------------------------
 # CANCELAR DEMO
 # ---------------------------------------------
-
 @router.post(
     "/cancelar/{id_vehiculo}",
-    dependencies=[Security(validar_api_key)]
+    dependencies=[Security(validar_control)]
 )
+
 async def cancelar_demo(
     id_vehiculo: int = Path(gt=0)
 ):

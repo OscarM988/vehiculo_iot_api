@@ -7,7 +7,8 @@ from app.routers import (
     estado,
     historial,
     demos,
-    websocket
+    websocket,
+    auth
 )
 
 app = FastAPI(
@@ -34,7 +35,8 @@ app.add_middleware(
     ],
     allow_headers=[
         "Content-Type",
-        "X-API-Key"
+        "X-API-Key",
+        "Authorization"
     ]
 )
 
@@ -48,6 +50,7 @@ app.include_router(estado.router)
 app.include_router(historial.router)
 app.include_router(demos.router)
 app.include_router(websocket.router)
+app.include_router(auth.router)
 
 # ---------------------------------------------
 # ENDPOINT PRINCIPAL

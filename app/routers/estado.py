@@ -2,6 +2,7 @@
 import os
 import secrets
 import logging
+from app.core.auth_dependencies import validar_control
 
 from fastapi import (
     APIRouter,
@@ -94,8 +95,9 @@ def consultar_estado(
 @router.post(
     "/movimiento",
     status_code=status.HTTP_200_OK,
-    dependencies=[Security(validar_api_key)]
+    dependencies=[Security(validar_control)]
 )
+
 async def registrar_movimiento(
     datos: MovimientoIndividual
 ):
