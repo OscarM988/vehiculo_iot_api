@@ -1,3 +1,4 @@
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -8,13 +9,16 @@ from app.routers import (
     historial,
     demos,
     websocket,
-    auth
+    auth,
+    admin_auth,
+    administracion,
+    comercial,
 )
 
 app = FastAPI(
     title="API Vehículo IoT",
-    description="Práctica 2.5 - FastAPI, POO, Amazon RDS y WebSocket",
-    version="1.0.0"
+    description="Prácticas 2.5, 4.1, 4.2 y 4.3 - EXCAVADORA-ARMO",
+    version="1.0.0",
 )
 
 # ---------------------------------------------
@@ -41,7 +45,7 @@ app.add_middleware(
 )
 
 # ---------------------------------------------
-# REGISTRO DE ROUTERS
+# ROUTERS ORIGINALES - SIN CAMBIOS
 # ---------------------------------------------
 
 app.include_router(vehiculos.router)
@@ -51,6 +55,14 @@ app.include_router(historial.router)
 app.include_router(demos.router)
 app.include_router(websocket.router)
 app.include_router(auth.router)
+
+# ---------------------------------------------
+# PRÁCTICA 4.3 - ADMINISTRACIÓN
+# ---------------------------------------------
+
+app.include_router(admin_auth.router)
+app.include_router(administracion.router)
+app.include_router(comercial.router)
 
 # ---------------------------------------------
 # ENDPOINT PRINCIPAL
