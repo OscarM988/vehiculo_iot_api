@@ -1,0 +1,21 @@
+name: Práctica 4.3 guardia comercial — solo revisión
+on:
+  pull_request:
+    paths:
+      - 'app/core/guardia_comercial_43.py'
+      - 'app/services/comercial_service.py'
+      - 'app/services/administracion_service.py'
+      - 'app/routers/comercial.py'
+      - 'app/routers/administracion.py'
+      - 'tests/test_guardia_comercial_43.py'
+      - '.github/workflows/guardia-comercial-43-revision.yml'
+jobs:
+  guardia-comercial:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install 'fastapi>=0.110,<1' 'pymysql>=1.1,<2' 'PyJWT>=2,<3' pytest
+      - run: python -m pytest tests/test_guardia_comercial_43.py -q
