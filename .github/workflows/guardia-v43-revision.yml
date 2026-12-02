@@ -1,0 +1,20 @@
+name: Guardia API original V43 — solo revision
+on:
+  pull_request:
+    paths:
+      - 'app/core/guardia_v43_no_desplegar.py'
+      - 'app/routers/estado.py'
+      - 'app/routers/demos.py'
+      - 'tests/test_guardia_v43_no_desplegar.py'
+      - '.github/workflows/guardia-v43-revision.yml'
+jobs:
+  prueba-guardia:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install --upgrade pip
+      - run: python -m pip install 'fastapi>=0.110,<1' pytest
+      - run: python -m pytest tests/test_guardia_v43_no_desplegar.py -q
