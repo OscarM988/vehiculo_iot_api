@@ -176,6 +176,7 @@ class ComercialService:
                         FROM usuarios
                         WHERE id_usuario = %s
                           AND rol = 'usuario'
+                          AND activo = 1
                         LIMIT 1
                         """,
                         (datos.id_usuario,)
