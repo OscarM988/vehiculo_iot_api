@@ -13,6 +13,10 @@ from contextlib import contextmanager
 
 import pymysql
 from pymysql.cursors import DictCursor
+from app.core.guardia_comercial_43 import (
+    exigir_ruta_general_habilitada,
+    validar_estado_y_asignacion,
+)
 
 
 class AdministracionService:
@@ -278,6 +282,11 @@ class AdministracionService:
     @classmethod
     def crear_unidad(cls, unidad):
         datos = unidad.model_dump()
+        # Vehículo 1 ya está bajo un circuito de inventario supervisado.
+        # No registrar una segunda unidad que luego se marque como exhibición.
+        exigir_ruta_general_habilitada(datos['id_vehiculo'])
+        # No permitir marcar como vendida una unidad sin asignacion real.
+        validar_estado_y_asignacion(datos['estado_comercial'].value, False)
 
         with cls.conexion() as conexion:
             try:
@@ -313,25 +322,55 @@ class AdministracionService:
 
     @classmethod
     def actualizar_unidad(cls, id_unidad, unidad):
+        """Validar dueño y estado sobre la misma fila bloqueada antes de editar."""
         with cls.conexion() as conexion:
             try:
                 with conexion.cursor() as cursor:
-                    cursor.execute("""
+                    # Tomar el mismo candado transaccional que crear_asignacion.
+                    cursor.execute(
+                        """
+                        SELECT id_vehiculo, estado_comercial
+                        FROM unidades_comerciales
+                        WHERE id_unidad = %s
+                        FOR UPDATE
+                        """,
+                        (id_unidad,)
+                    )
+                    actual = cursor.fetchone()
+                    if actual is None:
+                        return {"actualizados": 0}
+
+                    id_vehiculo = int(actual["id_vehiculo"])
+                    exigir_ruta_general_habilitada(id_vehiculo)
+
+                    cursor.execute(
+                        """
+                        SELECT id_asignacion
+                        FROM asignaciones
+                        WHERE id_vehiculo = %s
+                          AND fecha_fin IS NULL
+                        LIMIT 1
+                        """,
+                        (id_vehiculo,)
+                    )
+                    asignacion_vigente = bool(cursor.fetchone())
+                    nuevo_estado = unidad.estado_comercial.value
+                    validar_estado_y_asignacion(
+                        nuevo_estado, asignacion_vigente
+                    )
+
+                    cursor.execute(
+                        """
                         UPDATE unidades_comerciales
                         SET estado_comercial = %s
                         WHERE id_unidad = %s
-                    """, (
-                        unidad.estado_comercial.value,
-                        id_unidad
-                    ))
-
+                        """,
+                        (nuevo_estado, id_unidad)
+                    )
                     afectados = cursor.rowcount
 
                 conexion.commit()
-
-                return {
-                    "actualizados": afectados
-                }
+                return {"actualizados": afectados}
 
             except Exception:
                 conexion.rollback()
