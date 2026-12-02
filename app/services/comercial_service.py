@@ -10,6 +10,7 @@ import secrets
 import pymysql
 
 from app.core.admin_security import AdminSecurity
+from app.core.guardia_comercial_43 import exigir_ruta_general_habilitada
 from app.services.administracion_service import AdministracionService
 
 
@@ -140,6 +141,9 @@ class ComercialService:
 
     @classmethod
     def crear_asignacion(cls, datos, administrador):
+        # La ruta generica no puede gestionar la unidad física 1,
+        # ni siquiera si el archivo ADMIN-DEMO43 desapareciera.
+        exigir_ruta_general_habilitada(datos.id_vehiculo)
         with AdministracionService.conexion() as conexion:
             try:
                 with conexion.cursor() as cursor:
@@ -264,6 +268,9 @@ class ComercialService:
                         )
 
                     id_vehiculo = asignacion["id_vehiculo"]
+                    # Antes de cualquier escritura: no finalizar titularidad
+                    # del vehículo 1 por una ruta genérica (sin rearme físico).
+                    exigir_ruta_general_habilitada(id_vehiculo)
 
                     cursor.execute(
                         """
