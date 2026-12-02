@@ -3,6 +3,7 @@ import os
 import secrets
 import logging
 from app.core.auth_dependencies import validar_control
+from app.core.guardia_v43_no_desplegar import exigir_movimiento_seguro_v43
 
 from fastapi import (
     APIRouter,
@@ -111,6 +112,17 @@ async def registrar_movimiento(
     """
 
     try:
+        # V43, solo revisión: el token antiguo no autoriza una unidad vendida.
+        # DETENER se identifica por código y nombre reales desde el catálogo RDS.
+        if datos.id_vehiculo == 1:
+            comando = await run_in_threadpool(
+                service.validar_movimiento,
+                datos.id_vehiculo,
+                datos.id_comando
+            )
+            exigir_movimiento_seguro_v43(
+                datos.id_vehiculo, comando['codigo'], comando['nombre']
+            )
         resultado = await run_in_threadpool(
             service.ejecutar_movimiento,
             datos.id_vehiculo,
