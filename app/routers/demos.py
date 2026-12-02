@@ -8,6 +8,7 @@ from fastapi import (
 from pydantic import BaseModel, Field
 from pymysql import MySQLError
 from app.core.auth_dependencies import validar_control
+from app.core.guardia_v43_no_desplegar import exigir_demo_segura_v43
 from app.models.schemas import EjecutarDemo
 from app.services.demo_service import DemoService
 from app.services.vehiculo_service import VehiculoService
@@ -295,6 +296,8 @@ def eliminar_movimiento_demo(
 )
 
 async def ejecutar_demo(datos: EjecutarDemo):
+    # V43, revisión: antes de iniciar tarea asíncrona, negar demo del vehículo 1.
+    exigir_demo_segura_v43(datos.id_vehiculo)
     try:
         return await service.iniciar_demo(
             datos.id_vehiculo,
