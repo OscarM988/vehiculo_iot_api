@@ -9,6 +9,8 @@ from app.routers import (
     historial,
     demos,
     websocket,
+    armodevice_stop_43,
+    puente_fisico_43,
     auth,
     admin_auth,
     administracion,
@@ -54,6 +56,10 @@ app.include_router(estado.router)
 app.include_router(historial.router)
 app.include_router(demos.router)
 app.include_router(websocket.router)
+# Rutas de parada lógica V17.4J; acceso denegado sin configuración explícita.
+# NO habilitan movimiento ni rearme físico.
+app.include_router(armodevice_stop_43.router)
+app.include_router(puente_fisico_43.router)
 app.include_router(auth.router)
 
 # ---------------------------------------------
