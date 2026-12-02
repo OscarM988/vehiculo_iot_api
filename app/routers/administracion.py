@@ -22,6 +22,10 @@ from app.models.administracion import (
 from app.services.administracion_service import (
     AdministracionService
 )
+from app.core.guardia_comercial_43 import (
+    OperacionComercialProtegida43,
+    EstadoComercialInconsistente43,
+)
 
 
 router = APIRouter(
@@ -78,7 +82,10 @@ def listar_unidades():
     status_code=201
 )
 def crear_unidad(unidad: UnidadCrear):
-    return AdministracionService.crear_unidad(unidad)
+    try:
+        return AdministracionService.crear_unidad(unidad)
+    except OperacionComercialProtegida43 as error:
+        raise HTTPException(status_code=423, detail=str(error)) from error
 
 
 @router.put(
@@ -89,7 +96,9 @@ def actualizar_unidad(
     id_unidad: int,
     unidad: UnidadActualizar
 ):
-    return AdministracionService.actualizar_unidad(
-        id_unidad,
-        unidad
-    )
+    try:
+        return AdministracionService.actualizar_unidad(id_unidad, unidad)
+    except OperacionComercialProtegida43 as error:
+        raise HTTPException(status_code=423, detail=str(error)) from error
+    except EstadoComercialInconsistente43 as error:
+        raise HTTPException(status_code=409, detail=str(error)) from error
