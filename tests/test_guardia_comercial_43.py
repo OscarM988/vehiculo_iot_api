@@ -110,6 +110,13 @@ def test_crear_unidad_uno_se_rechaza_antes_de_abrir_db(monkeypatch):
         AdministracionService.crear_unidad(unidad(1))
 
 
+def test_alta_de_unidad_no_puede_fingir_comprador(monkeypatch):
+    monkeypatch.setattr(AdministracionService, "conexion",
+                        staticmethod(lambda: pytest.fail("No debió abrir RDS")))
+    with pytest.raises(EstadoComercialInconsistente43):
+        AdministracionService.crear_unidad(unidad(3, "asignado"))
+
+
 def test_finalizar_asignacion_uno_no_escribe_y_hace_rollback(monkeypatch):
     db = simular_conexion(monkeypatch, [{"id_vehiculo": 1}])
     with pytest.raises(OperacionComercialProtegida43):
