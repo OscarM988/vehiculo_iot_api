@@ -25,3 +25,19 @@ Este repositorio público contiene una versión anterior de `vehiculo_iot_api`. 
 La transferencia real requiere integrar la API 4.3 y el gateway con la misma política de exclusividad, resolver con seguridad los incidentes `ADMIN-DEMO43`, comprobar parada independiente de los motores y entonces validar turnos de compradores e invitados. **Un ACK WSS nunca es prueba suficiente para liberar la reserva.**
 
 No se incluyen claves, variables de entorno reales, bases de datos ni copias completas de EC2.
+
+
+## Enrutamiento Caddy constatado en EC2 (1 dic. 2026)
+
+El operador confirmó (inspección **solo lectura**, no Caddyfile completo):
+
+- Caddy: puertos 80/443, proceso en `C:\\Caddy\\caddy.exe`.
+- `handle_path /v43/*` → `127.0.0.1:8005` (API 4.3).
+- `handle` general → `127.0.0.1:8000` (API original).
+- Una regla `path /v43/internal /v43/internal/*` ya está presente, pero el contexto completo de su tratamiento no está comprobado.
+
+**Conclusión:** para `/ws/armo-dispositivo/1` no se requiere crear una ruta adicional en Caddy; el `handle` general ya lo envía a la API original. **Sin embargo, eso no significa que el endpoint nuevo exista en producción.** Está únicamente en esta rama de revisión.
+
+**Regla pendiente ANTES de cualquier publicación:** el puente nuevo `/internal/exhibicion43/*` también sería alcanzable por el `handle` general desde Internet. Una autenticación por secreto no es suficiente motivo para exponer un endpoint interno. Revisar el Caddyfile completo en EC2 y añadir un rechazo de tráfico público a `/internal/*`, preservando el acceso loopback `127.0.0.1:8000` de la API 4.3. No modificar Caddy ni hacer recargas automáticas antes de verificar ese orden de reglas.
+
+No ejecutar ni activar transferencia de compradores o invitados como efecto de esta nota.
