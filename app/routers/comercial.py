@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from app.core.admin_dependencies import exigir_administrador
+from app.core.guardia_comercial_43 import OperacionComercialProtegida43
 from app.models.administracion import AsignacionCrear
 from app.services.comercial_service import (
     ComercialService,
@@ -34,6 +35,8 @@ class ClienteCrear(BaseModel):
 
 
 def manejar_error(error):
+    if isinstance(error, OperacionComercialProtegida43):
+        raise HTTPException(status_code=423, detail=str(error))
     if isinstance(error, ConflictoComercial):
         raise HTTPException(
             status_code=409,
@@ -87,6 +90,7 @@ def crear_asignacion(
     except (
         ConflictoComercial,
         NoEncontradoComercial,
+        OperacionComercialProtegida43,
         ValueError
     ) as error:
         manejar_error(error)
@@ -109,7 +113,8 @@ def finalizar_asignacion(
         )
     except (
         ConflictoComercial,
-        NoEncontradoComercial
+        NoEncontradoComercial,
+        OperacionComercialProtegida43
     ) as error:
         manejar_error(error)
 
