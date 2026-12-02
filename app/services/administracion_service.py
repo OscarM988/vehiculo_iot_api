@@ -285,6 +285,8 @@ class AdministracionService:
         # Vehículo 1 ya está bajo un circuito de inventario supervisado.
         # No registrar una segunda unidad que luego se marque como exhibición.
         exigir_ruta_general_habilitada(datos['id_vehiculo'])
+        # No permitir marcar como vendida una unidad sin asignacion real.
+        validar_estado_y_asignacion(datos['estado_comercial'].value, False)
 
         with cls.conexion() as conexion:
             try:
