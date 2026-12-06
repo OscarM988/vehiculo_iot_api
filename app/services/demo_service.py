@@ -306,6 +306,30 @@ class DemoService:
     # EJECUTAR MOVIMIENTOS DEL DEMO
     # ---------------------------------------------
 
+    def registrar_detener_demo(self, id_vehiculo):
+        comandos = self.repository.ejecutar(
+            "sp_obtener_comandos_vehiculo", (id_vehiculo,)
+        )
+        coincidencias = [
+            comando for comando in comandos
+            if comando["id_vehiculo"] == id_vehiculo
+            and comando["activo"] == 1
+            and comando["nombre"] == "DETENER"
+        ]
+        if len(coincidencias) != 1:
+            raise ValueError("Se requiere exactamente un DETENER activo del vehículo")
+
+        id_comando = coincidencias[0]["id_comando"]
+        if type(id_comando) is not int or id_comando <= 0:
+            raise ValueError("Identificador de DETENER inválido")
+
+        resultado = self.estado_service.ejecutar_movimiento_demo(id_vehiculo, id_comando)
+        if (resultado.get("persistido") is not True
+                or resultado.get("id_vehiculo") != id_vehiculo
+                or resultado.get("id_comando") != id_comando
+                or resultado.get("comando") != "DETENER"):
+            raise ValueError("Registro de DETENER sin confirmar")
+
     async def ejecutar_demo(
         self,
         id_vehiculo,
@@ -380,12 +404,7 @@ class DemoService:
         finally:
             if resultado_final != "finalizado":
                 try:
-                    # DETENER también actualiza solo estado
-                    await asyncio.to_thread(
-                        self.estado_service.ejecutar_movimiento_demo,
-                        id_vehiculo,
-                        9
-                    )
+                    await asyncio.to_thread(self.registrar_detener_demo, id_vehiculo)
                 except Exception:
                     fallo_detener = True
                     logger.exception(
